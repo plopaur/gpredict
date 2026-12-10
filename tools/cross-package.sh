@@ -10,8 +10,8 @@
 #   OUTDIR    staging directory that is created and filled
 #
 # Mirrors the layout that src/compat.c and win32/Makefile expect:
-# exe + DLLs at the root, share/gpredict/{data,pixmaps}, Adwaita icons,
-# gdk-pixbuf loaders.
+# exe + DLLs at the root, share/gpredict/{data,pixmaps}, share/locale,
+# Adwaita icons, gdk-pixbuf loaders.
 
 set -e
 
@@ -96,6 +96,25 @@ cp -p "$BUILDDIR/data/locations.dat" "$BUILDDIR/data/sample.qth" \
 cp -p "$BUILDDIR"/data/satdata/*.cat "$BUILDDIR"/data/satdata/*.dat \
       "$OUT/share/gpredict/data/satdata/" 2>/dev/null || true
 cp -rp "$BUILDDIR/pixmaps" "$OUT/share/gpredict/pixmaps"
+
+# --- translations: share/locale/<lang>/LC_MESSAGES (see get_locale_dir()) ----
+# The compiled catalogs (*.gmo) end up in po/ of the build tree or, with
+# GNU gettext's po/Makefile, of the source tree. For every language
+# gpredict ships, the GTK and GLib catalogs are copied too, so that
+# stock dialogs and labels are translated as well.
+SRCDIR=$(sed -n 's/^abs_top_srcdir = //p' "$BUILDDIR/Makefile")
+for gmo in "$BUILDDIR"/po/*.gmo "${SRCDIR:-$BUILDDIR}"/po/*.gmo; do
+    [ -f "$gmo" ] || continue
+    lang=$(basename "$gmo" .gmo)
+    mkdir -p "$OUT/share/locale/$lang/LC_MESSAGES"
+    cp -p "$gmo" "$OUT/share/locale/$lang/LC_MESSAGES/gpredict.mo"
+    for dom in gtk30 glib20; do
+        mo="$SYSROOT/share/locale/$lang/LC_MESSAGES/$dom.mo"
+        if [ -f "$mo" ]; then
+            cp -p "$mo" "$OUT/share/locale/$lang/LC_MESSAGES/"
+        fi
+    done
+done
 
 # --- GTK theming / icons / schemas / helpers ----------------------------------
 [ -d "$SYSROOT/etc" ] && cp -rp "$SYSROOT/etc" "$OUT/"
