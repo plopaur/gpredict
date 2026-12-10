@@ -32,6 +32,8 @@ extern "C" {
 #include <assert.h>
 #include <errno.h>
 
+#include <glib.h>
+
 #include "nxjson.h"
 
 // redefine NX_JSON_CALLOC & NX_JSON_FREE to use custom allocator
@@ -288,7 +290,8 @@ static char* parse_value(nx_json* parent, const char* key, char* p, nx_json_unic
           }
           if (*pe=='.' || *pe=='e' || *pe=='E') { // double value
             js->type=NX_JSON_DOUBLE;
-            js->dbl_value=strtod(p, &pe);
+            // JSON always uses '.' as decimal mark, independent of LC_NUMERIC
+            js->dbl_value=g_ascii_strtod(p, &pe);
             if (pe==p || errno==ERANGE) {
               NX_JSON_REPORT_ERROR("invalid number", p);
               return 0; // error

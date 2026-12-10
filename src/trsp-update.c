@@ -33,7 +33,6 @@
 #include <glib/gi18n.h>
 #include <glib/gstdio.h>
 #include <gtk/gtk.h>
-#include <locale.h>
 
 #include "compat.h"
 #include "trsp-update.h"
@@ -159,9 +158,6 @@ void trsp_update_files(gchar * input_file)
     gchar          *trspfile;
     gchar          *modesfile;
     gchar          *trspfolder;
-
-    /* force decimal mark to dot when parsing JSON file */
-    setlocale(LC_NUMERIC, "C");
 
     modes_hash =
         g_hash_table_new_full(g_int_hash, g_int_equal, g_free, free_new_mode);
