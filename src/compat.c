@@ -60,6 +60,30 @@ gchar *get_data_dir()
 }
 
 /*
+ * Get the directory containing the message catalogs (translations).
+ *
+ * On Unix this is PACKAGE_LOCALE_DIR, set at build time. On Windows the
+ * catalogs are shipped in share/locale next to the executable, so the
+ * directory is derived from the installation directory at runtime.
+ * The returned UTF-8 path must be freed with g_free().
+ */
+gchar *get_locale_dir(void)
+{
+    gchar *dir = NULL;
+
+#ifdef G_OS_WIN32
+    gchar *buff = g_win32_get_package_installation_directory_of_module(NULL);
+
+    dir = g_build_filename(buff, "share", "locale", NULL);
+    g_free(buff);
+#else
+    dir = g_strdup(PACKAGE_LOCALE_DIR);
+#endif
+
+    return dir;
+}
+
+/*
  * Get absolute file name of a data file.
  *
  * This function returns the absolute file name of a data file. It is intended

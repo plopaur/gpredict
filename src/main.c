@@ -102,7 +102,19 @@ int main(int argc, char *argv[])
 
 
 #ifdef ENABLE_NLS
-    bindtextdomain(PACKAGE, PACKAGE_LOCALE_DIR);
+    {
+        gchar *localedir = get_locale_dir();
+#ifdef G_OS_WIN32
+        /* libintl expects the path in the system codepage, not UTF-8 */
+        gchar *cp_localedir = g_win32_locale_filename_from_utf8(localedir);
+
+        bindtextdomain(PACKAGE, cp_localedir ? cp_localedir : localedir);
+        g_free(cp_localedir);
+#else
+        bindtextdomain(PACKAGE, localedir);
+#endif
+        g_free(localedir);
+    }
     bind_textdomain_codeset(PACKAGE, "UTF-8");
     textdomain(PACKAGE);
 #endif
